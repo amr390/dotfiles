@@ -1,12 +1,7 @@
 
-# lazy loading sdkman
-lazysdk() {
-  export SDKMAN_DIR="$HOME/.sdkman"
-  source $SDKMAN_DIR/bin/sdkman-init.sh
-}
-
-sdk() {
-  lazysdk
-  sdk $@
-}
+# Initialize SDKMAN so its managed tools are available at shell startup.
+export SDKMAN_DIR="$HOME/.sdkman"
+if [[ -r "$SDKMAN_DIR/bin/sdkman-init.sh" ]]; then
+  source "$SDKMAN_DIR/bin/sdkman-init.sh"
+fi
 
