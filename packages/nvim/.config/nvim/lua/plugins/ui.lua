@@ -1,11 +1,18 @@
 return {
-  -- Consolidate Snacks.nvim configuration
+  { "craftzdog/solarized-osaka.nvim", opts = { transparent = false } },
+
+  {
+    "LazyVim/LazyVim",
+    opts = {
+      colorscheme = "solarized-osaka",
+      news = { lazyvim = false, neovim = false },
+    },
+  },
+
   {
     "folke/snacks.nvim",
     opts = {
-      scroll = {
-        enabled = false, -- Disable scrolling animations (User Preference)
-      },
+      scroll = { enabled = false },
       dashboard = {
         preset = {
           header = [[                               
@@ -16,23 +23,15 @@ return {
          \/_/\/_/\/____/\/___/  \/__/    \/_/\/_/\/_/\/_/ 
 
       ]],
-          -- stylua: ignore
-          ---@type snacks.dashboard.Item[]
-          keys = {
-            { icon = " ", key = "f", desc = "Find File", action = ":lua Snacks.dashboard.pick('files')" },
-            { icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
-            { icon = " ", key = "g", desc = "Find Text", action = ":lua Snacks.dashboard.pick('live_grep')" },
-            { icon = " ", key = "r", desc = "Recent Files", action = ":lua Snacks.dashboard.pick('oldfiles')" },
-            { icon = " ", key = "c", desc = "Config", action = ":lua Snacks.dashboard.pick('files', {cwd = vim.fn.stdpath('config')})" },
-            { icon = " ", key = "s", desc = "Restore Session", section = "session" },
-            { icon = " ", key = "d", desc = "Debug Picker", action = ":lua Snacks.dashboard.pick('snacks_picker_list')" },
-            { icon = " ", key = "x", desc = "Lazy Extras", action = ":LazyExtras" },
-            { icon = "󰒲 ", key = "l", desc = "Lazy", action = ":Lazy" },
-            { icon = " ", key = "q", desc = "Quit", action = ":qa" },
-          },
         },
       },
     },
   },
-}
 
+  {
+    "nvim-lualine/lualine.nvim",
+    opts = function(_, opts)
+      opts.sections.lualine_z = {}
+    end,
+  },
+}

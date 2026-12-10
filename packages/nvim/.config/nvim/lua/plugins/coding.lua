@@ -1,37 +1,12 @@
 return {
-  -- Custom DAP configurations for Next.js
+  -- Extra debug configurations (adapters come from LazyVim's typescript and java extras)
   {
     "mfussenegger/nvim-dap",
     optional = true,
     opts = function()
       local dap = require("dap")
-      if not dap.adapters["pwa-node"] then
-        dap.adapters["pwa-node"] = {
-          type = "server",
-          host = "localhost",
-          port = "${port}",
-          executable = {
-            command = "node",
-            args = {
-              vim.fn.stdpath("data") .. "/mason/packages/js-debug-adapter/js-debug/src/dapDebugServer.js",
-              "${port}",
-            },
-          },
-        }
-      end
 
-      if not dap.adapters["chrome"] then
-        dap.adapters["chrome"] = {
-          type = "executable",
-          command = "node",
-          args = {
-            os.getenv("HOME") .. "/.local/share/nvim/mason/packages/chrome-debug-adapter/out/src/chromeDebug.js",
-          },
-        }
-      end
-
-      local js_based_languages = { "typescript", "javascript", "typescriptreact", "javascriptreact" }
-      for _, language in ipairs(js_based_languages) do
+      for _, language in ipairs({ "typescript", "javascript", "typescriptreact", "javascriptreact" }) do
         dap.configurations[language] = dap.configurations[language] or {}
         vim.list_extend(dap.configurations[language], {
           {
@@ -52,73 +27,35 @@ return {
           },
           {
             name = "Next.js: debug client-side",
-            type = "chrome",
+            type = "pwa-chrome",
             request = "launch",
             url = "http://localhost:3000",
             webRoot = "${workspaceFolder}",
             sourceMaps = true,
-            sourceMapPathOverrides = {
-              ["webpack://_N_E/*"] = "${webRoot}/*",
-            },
+            sourceMapPathOverrides = { ["webpack://_N_E/*"] = "${webRoot}/*" },
           },
         })
       end
 
-      -- Groovy/Grails: attach to remote JVM debug session
-      -- Start the app with: ./gradlew bootRun --debug-jvm  (or: grails -debug run-app)
-      -- Then use this to attach on port 5005
-      if not dap.configurations.groovy then
-        dap.configurations.groovy = {
-          {
-            type = "java",
-            request = "attach",
-            name = "Debug (Attach) - Remote",
-            hostName = "127.0.0.1",
-            port = 5005,
-          },
+      -- Groovy/Grails: start with `./gradlew bootRun --debug-jvm`, then attach on 5005
+      dap.configurations.groovy = dap.configurations.groovy
+        or {
+          { type = "java", request = "attach", name = "Debug (Attach) - Remote", hostName = "127.0.0.1", port = 5005 },
         }
-      end
     end,
   },
 
-  -- Venv selector for Python
-  {
-    "linux-cultist/venv-selector.nvim",
-    branch = "regexp", -- Recommended branch
-    opts = {
-      auto_refresh = true,
-    },
-    keys = {
-      { "<leader>cv", "<cmd>VenvSelect<cr>", desc = "Select Virtualenv" },
-      { "<leader>cV", "<cmd>VenvSelectCached<cr>", desc = "Select Cached Virtualenv" },
-    },
-  },
+  -- Groovy formatting and linting
+  { "mason-org/mason.nvim", opts = { ensure_installed = { "npm-groovy-lint" } } },
+  { "stevearc/conform.nvim", opts = { formatters_by_ft = { groovy = { "npm-groovy-lint" } } } },
+  { "mfussenegger/nvim-lint", optional = true, opts = { linters_by_ft = { groovy = { "npm-groovy-lint" } } } },
 
-  -- Conform formatting
-  {
-    "stevearc/conform.nvim",
-    opts = {
-      formatters_by_ft = {
-        html = { "prettier" },
-        groovy = { "npm-groovy-lint" },
-      },
-    },
-  },
+  { "nvim-treesitter/nvim-treesitter", opts = { ensure_installed = { "graphql", "groovy", "htmldjango" } } },
 
-  -- Groovy linting via npm-groovy-lint
   {
-    "mfussenegger/nvim-lint",
-    optional = true,
-    opts = {
-      linters_by_ft = {
-        groovy = { "npm-groovy-lint" },
-      },
-    },
-  },
-
-  -- Ensure Groovy/Gradle tooling is installed via Mason
-  {
-    "mason-org/mason.nvim",
-    opts = { ensure_installed = { "npm-groovy-lint" } },
+    "sindrets/diffview.nvim",
+    cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewToggleFiles", "DiffviewFocusFiles" },
+    keys = { { "<leader>gv", "<cmd>DiffviewOpen<cr>", desc = "DiffView" } },
+    opts = {},
   },
 }
